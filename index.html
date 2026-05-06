@@ -1,0 +1,998 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Álbum Copa do Mundo 2026</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@400;600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<style>
+  :root {
+    --green: #006633;
+    --gold: #FFCC00;
+    --gold2: #E5A800;
+    --blue: #0033A0;
+    --red: #CC0000;
+    --white: #FAFAFA;
+    --dark: #0D0D0D;
+    --gray: #1A1A2E;
+    --card-bg: #111827;
+    --card-border: #1F2937;
+    --text-muted: #6B7280;
+    --have: #22C55E;
+    --missing: #374151;
+    --repeat: #F59E0B;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Barlow', sans-serif;
+    background: var(--dark);
+    color: var(--white);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* HEADER */
+  header {
+    background: linear-gradient(135deg, var(--green) 0%, #004422 50%, var(--blue) 100%);
+    padding: 0;
+    position: relative;
+    overflow: hidden;
+  }
+  header::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: repeating-linear-gradient(
+      45deg,
+      transparent,
+      transparent 20px,
+      rgba(255,255,255,0.03) 20px,
+      rgba(255,255,255,0.03) 40px
+    );
+  }
+  .header-inner {
+    position: relative;
+    z-index: 1;
+    padding: 24px 32px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 16px;
+  }
+  .header-title {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+  .trophy {
+    font-size: 48px;
+    filter: drop-shadow(0 0 20px rgba(255,204,0,0.6));
+    animation: float 3s ease-in-out infinite;
+  }
+  @keyframes float {
+    0%,100% { transform: translateY(0); }
+    50% { transform: translateY(-6px); }
+  }
+  header h1 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(28px, 5vw, 52px);
+    letter-spacing: 2px;
+    text-shadow: 2px 2px 8px rgba(0,0,0,0.5);
+    line-height: 1;
+  }
+  header h1 span { color: var(--gold); }
+  header p { font-size: 14px; color: rgba(255,255,255,0.7); margin-top: 4px; }
+
+  /* PROGRESS BAR */
+  .progress-section {
+    background: var(--gray);
+    padding: 20px 32px;
+    border-bottom: 1px solid rgba(255,204,0,0.2);
+  }
+  .progress-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 16px;
+    max-width: 1400px;
+    margin: 0 auto;
+  }
+  .stat-box {
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-radius: 12px;
+    padding: 14px 18px;
+    text-align: center;
+    transition: transform 0.2s;
+  }
+  .stat-box:hover { transform: translateY(-2px); }
+  .stat-box .num {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 36px;
+    letter-spacing: 1px;
+    color: var(--gold);
+    line-height: 1;
+  }
+  .stat-box .lbl {
+    font-size: 12px;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-top: 4px;
+  }
+  .big-progress {
+    margin-top: 16px;
+    max-width: 1400px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+  .progress-bar-wrap {
+    background: var(--card-border);
+    border-radius: 999px;
+    height: 20px;
+    overflow: hidden;
+    position: relative;
+  }
+  .progress-bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--green), var(--gold));
+    border-radius: 999px;
+    transition: width 0.6s cubic-bezier(.34,1.56,.64,1);
+    position: relative;
+  }
+  .progress-bar-fill::after {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+    animation: shimmer 2s infinite;
+  }
+  @keyframes shimmer {
+    0% { transform: translateX(-100%); }
+    100% { transform: translateX(100%); }
+  }
+  .progress-label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 13px;
+    color: var(--text-muted);
+    margin-top: 6px;
+  }
+  .progress-pct {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 18px;
+    color: var(--gold);
+  }
+
+  /* TOOLBAR */
+  .toolbar {
+    padding: 16px 32px;
+    background: #0D0D0D;
+    border-bottom: 1px solid var(--card-border);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    max-width: 100%;
+    position: sticky;
+    top: 0;
+    z-index: 50;
+  }
+  .tab-group {
+    display: flex;
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-radius: 10px;
+    overflow: hidden;
+  }
+  .tab-btn {
+    padding: 8px 18px;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    background: none;
+    border: none;
+    color: var(--text-muted);
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .tab-btn.active {
+    background: var(--gold);
+    color: var(--dark);
+  }
+  .tab-btn:hover:not(.active) { color: var(--white); background: rgba(255,255,255,0.05); }
+
+  .filter-group { display: flex; gap: 8px; flex-wrap: wrap; }
+  .filter-btn {
+    padding: 6px 14px;
+    border-radius: 999px;
+    border: 1px solid var(--card-border);
+    background: var(--card-bg);
+    color: var(--text-muted);
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+  .filter-btn.active, .filter-btn:hover { border-color: var(--gold); color: var(--gold); }
+
+  .search-input {
+    padding: 8px 14px;
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-radius: 8px;
+    color: var(--white);
+    font-family: 'Barlow', sans-serif;
+    font-size: 14px;
+    width: 180px;
+    transition: border-color 0.2s;
+  }
+  .search-input:focus { outline: none; border-color: var(--gold); }
+  .search-input::placeholder { color: var(--text-muted); }
+
+  .btn-action {
+    padding: 8px 16px;
+    border-radius: 8px;
+    border: none;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .btn-import { background: var(--blue); color: white; }
+  .btn-export { background: var(--green); color: white; }
+  .btn-import:hover { background: #0044CC; }
+  .btn-export:hover { background: #008844; }
+
+  /* MAIN CONTENT */
+  .content { padding: 24px 32px; max-width: 1400px; margin: 0 auto; }
+
+  /* LIST VIEW */
+  .team-section { margin-bottom: 28px; }
+  .group-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 14px;
+    padding-bottom: 10px;
+    border-bottom: 2px solid var(--card-border);
+  }
+  .group-badge {
+    background: var(--gold);
+    color: var(--dark);
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 20px;
+    padding: 2px 10px;
+    border-radius: 6px;
+    letter-spacing: 1px;
+    min-width: 40px;
+    text-align: center;
+  }
+  .group-name {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 18px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--white);
+  }
+  .group-stats {
+    margin-left: auto;
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+  .group-stats span { color: var(--gold); font-weight: 700; }
+
+  .team-card {
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-radius: 12px;
+    padding: 16px;
+    margin-bottom: 10px;
+    transition: border-color 0.2s;
+  }
+  .team-card:hover { border-color: rgba(255,204,0,0.3); }
+  .team-header-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 12px;
+  }
+  .team-flag { font-size: 28px; }
+  .team-name-block { flex: 1; }
+  .team-name {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 16px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+  .team-code { font-size: 11px; color: var(--text-muted); }
+  .team-mini-progress { display: flex; align-items: center; gap: 8px; margin-left: auto; }
+  .mini-bar { width: 80px; height: 6px; background: var(--card-border); border-radius: 999px; overflow: hidden; }
+  .mini-bar-fill { height: 100%; background: linear-gradient(90deg, var(--green), var(--gold)); border-radius: 999px; transition: width 0.4s; }
+  .mini-pct { font-size: 12px; color: var(--gold); font-weight: 700; width: 36px; text-align: right; }
+
+  .stickers-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .sticker-chip {
+    width: 38px;
+    height: 38px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.15s;
+    border: 2px solid transparent;
+    user-select: none;
+    position: relative;
+    font-family: 'Barlow Condensed', sans-serif;
+  }
+  .sticker-chip.missing {
+    background: var(--missing);
+    color: #4B5563;
+    border-color: #2D3748;
+  }
+  .sticker-chip.have {
+    background: rgba(34,197,94,0.2);
+    color: var(--have);
+    border-color: rgba(34,197,94,0.4);
+  }
+  .sticker-chip.repeat {
+    background: rgba(245,158,11,0.2);
+    color: var(--repeat);
+    border-color: rgba(245,158,11,0.4);
+  }
+  .sticker-chip:hover { transform: scale(1.15); z-index: 2; }
+  .sticker-chip.have:hover { box-shadow: 0 0 12px rgba(34,197,94,0.4); }
+  .sticker-chip.repeat:hover { box-shadow: 0 0 12px rgba(245,158,11,0.4); }
+
+  /* ALBUM VIEW */
+  #albumView { display: none; }
+  .album-page {
+    background: linear-gradient(135deg, #1a0a00 0%, #0D1A0A 50%, #001133 100%);
+    border: 2px solid rgba(255,204,0,0.2);
+    border-radius: 16px;
+    padding: 24px;
+    margin-bottom: 32px;
+    position: relative;
+    overflow: hidden;
+  }
+  .album-page::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse at center, rgba(255,204,0,0.04) 0%, transparent 70%);
+  }
+  .album-page-header {
+    text-align: center;
+    margin-bottom: 20px;
+    position: relative;
+  }
+  .album-page-header h2 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 28px;
+    letter-spacing: 3px;
+    color: var(--gold);
+    text-shadow: 0 0 30px rgba(255,204,0,0.3);
+  }
+  .album-page-header p { font-size: 12px; color: var(--text-muted); letter-spacing: 2px; text-transform: uppercase; }
+
+  .album-teams-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 16px;
+  }
+  .album-team {
+    background: rgba(255,255,255,0.03);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 12px;
+    padding: 14px;
+    transition: border-color 0.2s;
+  }
+  .album-team:hover { border-color: rgba(255,204,0,0.25); }
+  .album-team-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 10px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid rgba(255,255,255,0.06);
+  }
+  .album-team-name {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--white);
+    flex: 1;
+  }
+  .album-team-pct {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 18px;
+    color: var(--gold);
+  }
+  .album-stickers {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+  }
+  .album-sticker {
+    width: 34px;
+    height: 44px;
+    border-radius: 4px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    font-size: 9px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.15s;
+    border: 1px solid transparent;
+    position: relative;
+    font-family: 'Barlow Condensed', sans-serif;
+  }
+  .album-sticker.missing {
+    background: rgba(255,255,255,0.05);
+    border-color: rgba(255,255,255,0.08);
+    color: #374151;
+  }
+  .album-sticker.have {
+    background: linear-gradient(135deg, rgba(34,197,94,0.3), rgba(34,197,94,0.1));
+    border-color: rgba(34,197,94,0.4);
+    color: var(--have);
+  }
+  .album-sticker.repeat {
+    background: linear-gradient(135deg, rgba(245,158,11,0.3), rgba(245,158,11,0.1));
+    border-color: rgba(245,158,11,0.4);
+    color: var(--repeat);
+  }
+  .album-sticker:hover { transform: scale(1.2); z-index: 5; }
+
+  /* LEGEND */
+  .legend {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    flex-wrap: wrap;
+    margin-left: auto;
+  }
+  .legend-item { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--text-muted); }
+  .legend-dot { width: 12px; height: 12px; border-radius: 3px; }
+  .legend-dot.have { background: rgba(34,197,94,0.5); border: 1px solid var(--have); }
+  .legend-dot.missing { background: var(--missing); border: 1px solid #2D3748; }
+  .legend-dot.repeat { background: rgba(245,158,11,0.5); border: 1px solid var(--repeat); }
+
+  /* HIDDEN */
+  .hidden { display: none !important; }
+
+  /* CONTEXT MENU */
+  .ctx-menu {
+    position: fixed;
+    z-index: 1000;
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-radius: 10px;
+    padding: 6px;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.6);
+    min-width: 160px;
+  }
+  .ctx-item {
+    padding: 8px 14px;
+    border-radius: 7px;
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 600;
+    transition: background 0.15s;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .ctx-item:hover { background: rgba(255,255,255,0.07); }
+  .ctx-have { color: var(--have); }
+  .ctx-missing { color: var(--text-muted); }
+  .ctx-repeat { color: var(--repeat); }
+
+  /* TOAST */
+  .toast {
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    background: var(--card-bg);
+    border: 1px solid var(--gold);
+    border-radius: 10px;
+    padding: 12px 20px;
+    font-size: 14px;
+    z-index: 2000;
+    transform: translateY(80px);
+    opacity: 0;
+    transition: all 0.3s;
+    max-width: 300px;
+  }
+  .toast.show { transform: translateY(0); opacity: 1; }
+
+  /* Responsive */
+  @media (max-width: 600px) {
+    .content, .toolbar, .progress-section { padding-left: 16px; padding-right: 16px; }
+    .header-inner { padding: 16px; }
+    .sticker-chip { width: 32px; height: 32px; font-size: 10px; }
+    .album-sticker { width: 28px; height: 38px; font-size: 8px; }
+  }
+
+  input[type="file"] { display: none; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="header-title">
+      <div class="trophy">🏆</div>
+      <div>
+        <h1>Álbum Copa do Mundo <span>2026</span></h1>
+        <p>Controle de figurinhas • Clique para marcar • Botão direito para mais opções</p>
+      </div>
+    </div>
+    <div class="legend">
+      <div class="legend-item"><div class="legend-dot have"></div>Tenho</div>
+      <div class="legend-item"><div class="legend-dot missing"></div>Falta</div>
+      <div class="legend-item"><div class="legend-dot repeat"></div>Repetida</div>
+    </div>
+  </div>
+</header>
+
+<div class="progress-section">
+  <div class="progress-grid" id="statsGrid"></div>
+  <div class="big-progress">
+    <div class="progress-bar-wrap">
+      <div class="progress-bar-fill" id="mainBar" style="width:0%"></div>
+    </div>
+    <div class="progress-label">
+      <span>Progresso do álbum</span>
+      <span class="progress-pct" id="mainPct">0%</span>
+    </div>
+  </div>
+</div>
+
+<div class="toolbar">
+  <div class="tab-group">
+    <button class="tab-btn active" onclick="switchView('list')">📋 Lista</button>
+    <button class="tab-btn" onclick="switchView('album')">📖 Álbum</button>
+  </div>
+  <div class="filter-group">
+    <button class="filter-btn active" onclick="setFilter('all')">Todos</button>
+    <button class="filter-btn" onclick="setFilter('have')">✅ Tenho</button>
+    <button class="filter-btn" onclick="setFilter('missing')">❌ Faltam</button>
+    <button class="filter-btn" onclick="setFilter('repeat')">🔄 Repetidas</button>
+  </div>
+  <input class="search-input" id="searchInput" placeholder="🔍 Buscar país..." oninput="renderAll()">
+  <div style="margin-left:auto; display:flex; gap:8px;">
+    <button class="btn-action btn-import" onclick="document.getElementById('fileInput').click()">⬆ Importar</button>
+    <input type="file" id="fileInput" accept=".xlsx,.xls" onchange="importXLSX(event)">
+    <button class="btn-action btn-export" onclick="exportXLSX()">⬇ Exportar</button>
+  </div>
+</div>
+
+<div class="content">
+  <div id="listView"></div>
+  <div id="albumView"></div>
+</div>
+
+<!-- Context Menu -->
+<div class="ctx-menu hidden" id="ctxMenu">
+  <div class="ctx-item ctx-have" onclick="ctxSet('have')">✅ Tenho esta</div>
+  <div class="ctx-item ctx-repeat" onclick="ctxSet('repeat')">🔄 Repetida</div>
+  <div class="ctx-item ctx-missing" onclick="ctxSet('missing')">❌ Não tenho</div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ==================== DATA ====================
+const RAW_DATA = [
+  { group: '-', country: 'FWC', code: 'FWC', stickers: [0,1,2,3,4,5,6,7,8] },
+  { group: 'A', country: 'México', code: 'MEX', stickers: Array.from({length:20},(_,i)=>i+1) },
+  { group: 'A', country: 'África do Sul', code: 'RSA', stickers: Array.from({length:20},(_,i)=>i+1) },
+  { group: 'A', country: 'Coreia do Sul', code: 'KOR', stickers: Array.from({length:20},(_,i)=>i+1) },
+  { group: 'A', country: 'Rep. Tcheca', code: 'CZE', stickers: Array.from({length:20},(_,i)=>i+1) },
+  { group: 'B', country: 'Canadá', code: 'CAN', stickers: Array.from({length:20},(_,i)=>i+1) },
+  { group: 'B', country: 'Bósnia', code: 'BIH', stickers: Array.from({length:20},(_,i)=>i+1) },
+  { group: 'B', country: 'Catar', code: 'QAT', stickers: Array.from({length:20},(_,i)=>i+1) },
+  { group: 'B', country: 'Suíça', code: 'SUI', stickers: Array.from({length:20},(_,i)=>i+1) },
+  { group: 'C', country: 'Brasil', code: 'BRA', stickers: Array.from({length:20},(_,i)=>i+1) },
+  { group: 'C', country: 'Marrocos', code: 'MAR', stickers: Array.from({length:20},(_,i)=>i+1) },
+  { group: 'C', country: 'Haiti', code: 'HAI', stickers: Array.from({length:20},(_,i)=>i+1) },
+  { group: 'C', country: 'Escócia', code: 'SCO', stickers: Array.from({length:20},(_,i)=>i+1) },
+  { group: 'D', country: 'Estados Unidos', code: 'USA', stickers: Array.from({length:20},(_,i)=>i+1) },
+  { group: 'D', country: 'Paraguai', code: 'PAR', stickers: Array.from({length:20},(_,i)=>i+1) },
+  { group: 'D', country: 'Austrália', code: 'AUS', stickers: Array.from({length:20},(_,i)=>i+1) },
+  { group: 'D', country: 'Turquia', code: 'TUR', stickers: Array.from({length:20},(_,i)=>i+1) },
+  { group: 'E', country: 'Alemanha', code: 'GER', stickers: Array.from({length:20},(_,i)=>i+1) },
+  { group: 'E', country: 'Curaçao', code: 'CUW', stickers: Array.from({length:20},(_,i)=>i+1) },
+  { group: 'E', country: 'Costa do Marfim', code: 'CIV', stickers: Array.from({length:20},(_,i)=>i+1) },
+  { group: 'E', country: 'Equador', code: 'ECU', stickers: Array.from({length:20},(_,i)=>i+1) },
+  { group: 'F', country: 'Holanda', code: 'NED', stickers: Array.from({length:20},(_,i)=>i+1) },
+  { group: 'F', country: 'Japão', code: 'JPN', stickers: Array.from({length:20},(_,i)=>i+1) },
+  { group: 'F', country: 'Suécia', code: 'SWE', stickers: Array.from({length:20},(_,i)=>i+1) },
+  { group: 'F', country: 'Tunísia', code: 'TUN', stickers: Array.from({length:20},(_,i)=>i+1) },
+  { group: 'G', country: 'Bélgica', code: 'BEL', stickers: Array.from({length:20},(_,i)=>i+1) },
+  { group: 'G', country: 'Egito', code: 'EGY', stickers: Array.from({length:20},(_,i)=>i+1) },
+  { group: 'G', country: 'Irã', code: 'IRN', stickers: Array.from({length:20},(_,i)=>i+1) },
+  { group: 'G', country: 'Nova Zelândia', code: 'NZL', stickers: Array.from({length:20},(_,i)=>i+1) },
+  { group: 'H', country: 'Espanha', code: 'ESP', stickers: Array.from({length:20},(_,i)=>i+1) },
+  { group: 'H', country: 'Cabo Verde', code: 'CPV', stickers: Array.from({length:20},(_,i)=>i+1) },
+  { group: 'H', country: 'Arábia Saudita', code: 'KSA', stickers: Array.from({length:20},(_,i)=>i+1) },
+  { group: 'H', country: 'Uruguai', code: 'URU', stickers: Array.from({length:20},(_,i)=>i+1) },
+  { group: 'I', country: 'França', code: 'FRA', stickers: Array.from({length:20},(_,i)=>i+1) },
+  { group: 'I', country: 'Senegal', code: 'SEN', stickers: Array.from({length:20},(_,i)=>i+1) },
+  { group: 'I', country: 'Iraque', code: 'IRQ', stickers: Array.from({length:20},(_,i)=>i+1) },
+  { group: 'I', country: 'Noruega', code: 'NOR', stickers: Array.from({length:20},(_,i)=>i+1) },
+  { group: 'J', country: 'Argentina', code: 'ARG', stickers: Array.from({length:20},(_,i)=>i+1) },
+  { group: 'J', country: 'Argélia', code: 'ALG', stickers: Array.from({length:20},(_,i)=>i+1) },
+  { group: 'J', country: 'Áustria', code: 'AUT', stickers: Array.from({length:20},(_,i)=>i+1) },
+  { group: 'J', country: 'Jordânia', code: 'JOR', stickers: Array.from({length:20},(_,i)=>i+1) },
+  { group: 'K', country: 'Portugal', code: 'POR', stickers: Array.from({length:20},(_,i)=>i+1) },
+  { group: 'K', country: 'Congo', code: 'COD', stickers: Array.from({length:20},(_,i)=>i+1) },
+  { group: 'K', country: 'Uzbequistão', code: 'UZB', stickers: Array.from({length:20},(_,i)=>i+1) },
+  { group: 'K', country: 'Colômbia', code: 'COL', stickers: Array.from({length:20},(_,i)=>i+1) },
+  { group: 'L', country: 'Inglaterra', code: 'ENG', stickers: Array.from({length:20},(_,i)=>i+1) },
+  { group: 'L', country: 'Croácia', code: 'CRO', stickers: Array.from({length:20},(_,i)=>i+1) },
+  { group: 'L', country: 'Gana', code: 'GHA', stickers: Array.from({length:20},(_,i)=>i+1) },
+  { group: 'L', country: 'Panamá', code: 'PAN', stickers: Array.from({length:20},(_,i)=>i+1) },
+  { group: '-', country: 'História da Copa', code: 'FWC', stickers: [9,10,11,12,13,14,15,16,17,18,19] },
+  { group: '-', country: 'Coca-Cola', code: 'CC', stickers: ['CC1','CC2','CC3','CC4','CC5','CC6','CC7','CC8','CC9','CC10','CC11','CC12','CC13','CC14'] },
+];
+
+const FLAGS = {
+  MEX:'🇲🇽', RSA:'🇿🇦', KOR:'🇰🇷', CZE:'🇨🇿', CAN:'🇨🇦', BIH:'🇧🇦', QAT:'🇶🇦', SUI:'🇨🇭',
+  BRA:'🇧🇷', MAR:'🇲🇦', HAI:'🇭🇹', SCO:'🏴󠁧󠁢󠁳󠁣󠁴󠁿', USA:'🇺🇸', PAR:'🇵🇾', AUS:'🇦🇺', TUR:'🇹🇷',
+  GER:'🇩🇪', CUW:'🇨🇼', CIV:'🇨🇮', ECU:'🇪🇨', NED:'🇳🇱', JPN:'🇯🇵', SWE:'🇸🇪', TUN:'🇹🇳',
+  BEL:'🇧🇪', EGY:'🇪🇬', IRN:'🇮🇷', NZL:'🇳🇿', ESP:'🇪🇸', CPV:'🇨🇻', KSA:'🇸🇦', URU:'🇺🇾',
+  FRA:'🇫🇷', SEN:'🇸🇳', IRQ:'🇮🇶', NOR:'🇳🇴', ARG:'🇦🇷', ALG:'🇩🇿', AUT:'🇦🇹', JOR:'🇯🇴',
+  POR:'🇵🇹', COD:'🇨🇩', UZB:'🇺🇿', COL:'🇨🇴', ENG:'🏴󠁧󠁢󠁥󠁮󠁧󠁿', CRO:'🇭🇷', GHA:'🇬🇭', PAN:'🇵🇦',
+  FWC:'🏆', CC:'🥤'
+};
+
+// state[code][stickerKey] = 'have' | 'missing' | 'repeat'
+let state = {};
+
+function initState() {
+  const saved = localStorage.getItem('copa2026_state');
+  if (saved) { state = JSON.parse(saved); return; }
+  RAW_DATA.forEach(t => {
+    state[t.code + '_' + t.country] = {};
+    t.stickers.forEach(s => { state[t.code + '_' + t.country][s] = 'missing'; });
+  });
+}
+function saveState() { localStorage.setItem('copa2026_state', JSON.stringify(state)); }
+function teamKey(t) { return t.code + '_' + t.country; }
+function getStickerState(t, s) { return (state[teamKey(t)] && state[teamKey(t)][s]) || 'missing'; }
+function setStickerState(t, s, val) {
+  if (!state[teamKey(t)]) state[teamKey(t)] = {};
+  state[teamKey(t)][s] = val;
+  saveState();
+  updateStats();
+}
+
+// ==================== VIEW ====================
+let currentView = 'list';
+let currentFilter = 'all';
+let ctxTarget = null;
+
+function switchView(v) {
+  currentView = v;
+  document.querySelectorAll('.tab-btn').forEach((b,i) => b.classList.toggle('active', (i===0&&v==='list')||(i===1&&v==='album')));
+  document.getElementById('listView').style.display = v === 'list' ? '' : 'none';
+  document.getElementById('albumView').style.display = v === 'album' ? '' : 'none';
+  renderAll();
+}
+
+function setFilter(f) {
+  currentFilter = f;
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  event.target.classList.add('active');
+  renderAll();
+}
+
+function getFilteredTeams() {
+  const q = document.getElementById('searchInput').value.toLowerCase();
+  return RAW_DATA.filter(t => {
+    if (q && !t.country.toLowerCase().includes(q) && !t.code.toLowerCase().includes(q)) return false;
+    if (currentFilter === 'all') return true;
+    const stks = t.stickers.map(s => getStickerState(t, s));
+    if (currentFilter === 'have') return stks.some(s => s === 'have' || s === 'repeat');
+    if (currentFilter === 'missing') return stks.some(s => s === 'missing');
+    if (currentFilter === 'repeat') return stks.some(s => s === 'repeat');
+    return true;
+  });
+}
+
+function renderAll() {
+  currentView === 'list' ? renderList() : renderAlbum();
+}
+
+// ==================== LIST VIEW ====================
+function renderList() {
+  const teams = getFilteredTeams();
+  const groups = [...new Set(RAW_DATA.map(t => t.group))];
+  let html = '';
+
+  groups.forEach(g => {
+    const gTeams = teams.filter(t => t.group === g);
+    if (!gTeams.length) return;
+
+    const allStickers = gTeams.flatMap(t => t.stickers.map(s => getStickerState(t, s)));
+    const haveCount = allStickers.filter(s => s === 'have' || s === 'repeat').length;
+    const total = allStickers.length;
+
+    html += `<div class="team-section">
+      <div class="group-header">
+        <div class="group-badge">${g === '-' ? '★' : g}</div>
+        <div class="group-name">${g === '-' ? 'Especiais' : 'Grupo ' + g}</div>
+        <div class="group-stats"><span>${haveCount}</span>/${total}</div>
+      </div>`;
+
+    gTeams.forEach(t => {
+      const key = teamKey(t);
+      const stks = t.stickers;
+      const hCount = stks.filter(s => getStickerState(t, s) === 'have' || getStickerState(t, s) === 'repeat').length;
+      const pct = Math.round(hCount / stks.length * 100);
+      const flag = FLAGS[t.code] || '🏳';
+
+      let stickerHTML = '';
+      let visibleCount = 0;
+      stks.forEach(s => {
+        const st = getStickerState(t, s);
+        const matchesFilter =
+          currentFilter === 'all' ||
+          (currentFilter === 'have' && (st === 'have' || st === 'repeat')) ||
+          (currentFilter === 'missing' && st === 'missing') ||
+          (currentFilter === 'repeat' && st === 'repeat');
+        if (!matchesFilter) return;
+        visibleCount++;
+        const label = typeof s === 'string' ? s : (t.code !== 'FWC' ? t.code + s : 'FWC' + s);
+        stickerHTML += `<div class="sticker-chip ${st}" 
+          onclick="cycleSticker('${key}','${s}')"
+          oncontextmenu="openCtx(event,'${key}','${s}')"
+          title="${label}">${label}</div>`;
+      });
+      if (visibleCount === 0) return;
+
+      html += `<div class="team-card">
+        <div class="team-header-row">
+          <div class="team-flag">${flag}</div>
+          <div class="team-name-block">
+            <div class="team-name">${t.country}</div>
+            <div class="team-code">${t.code} • ${hCount}/${stks.length} figurinhas</div>
+          </div>
+          <div class="team-mini-progress">
+            <div class="mini-bar"><div class="mini-bar-fill" style="width:${pct}%"></div></div>
+            <div class="mini-pct">${pct}%</div>
+          </div>
+        </div>
+        <div class="stickers-grid">${stickerHTML}</div>
+      </div>`;
+    });
+    html += '</div>';
+  });
+
+  document.getElementById('listView').innerHTML = html || '<p style="color:var(--text-muted);text-align:center;padding:40px">Nenhum resultado encontrado.</p>';
+}
+
+// ==================== ALBUM VIEW ====================
+function renderAlbum() {
+  const teams = getFilteredTeams();
+  const groups = [...new Set(RAW_DATA.map(t => t.group))];
+  let html = '';
+
+  groups.forEach(g => {
+    const gTeams = teams.filter(t => t.group === g);
+    if (!gTeams.length) return;
+
+    html += `<div class="album-page">
+      <div class="album-page-header">
+        <h2>${g === '-' ? '★ Especiais' : 'Grupo ' + g}</h2>
+        <p>Copa do Mundo 2026</p>
+      </div>
+      <div class="album-teams-grid">`;
+
+    gTeams.forEach(t => {
+      const key = teamKey(t);
+      const stks = t.stickers;
+      const hCount = stks.filter(s => getStickerState(t, s) === 'have' || getStickerState(t, s) === 'repeat').length;
+      const pct = Math.round(hCount / stks.length * 100);
+      const flag = FLAGS[t.code] || '🏳';
+
+      let stickerHTML = '';
+      let visibleCount = 0;
+      stks.forEach(s => {
+        const st = getStickerState(t, s);
+        const matchesFilter =
+          currentFilter === 'all' ||
+          (currentFilter === 'have' && (st === 'have' || st === 'repeat')) ||
+          (currentFilter === 'missing' && st === 'missing') ||
+          (currentFilter === 'repeat' && st === 'repeat');
+        if (!matchesFilter) return;
+        visibleCount++;
+        const label = typeof s === 'string' ? s : (t.code !== 'FWC' ? t.code + s : 'FWC' + s);
+        stickerHTML += `<div class="album-sticker ${st}"
+          onclick="cycleSticker('${key}','${s}')"
+          oncontextmenu="openCtx(event,'${key}','${s}')"
+          title="${label}">${label}</div>`;
+      });
+      if (visibleCount === 0) return;
+
+      html += `<div class="album-team">
+        <div class="album-team-header">
+          <span style="font-size:20px">${flag}</span>
+          <span class="album-team-name">${t.country}</span>
+          <span class="album-team-pct">${pct}%</span>
+        </div>
+        <div class="album-stickers">${stickerHTML}</div>
+      </div>`;
+    });
+
+    html += '</div></div>';
+  });
+
+  document.getElementById('albumView').innerHTML = html || '<p style="color:var(--text-muted);text-align:center;padding:40px">Nenhum resultado encontrado.</p>';
+}
+
+// ==================== INTERACTIONS ====================
+function cycleSticker(key, s) {
+  const cur = (state[key] && state[key][s]) || 'missing';
+  const next = cur === 'missing' ? 'have' : cur === 'have' ? 'repeat' : 'missing';
+  if (!state[key]) state[key] = {};
+  state[key][s] = next;
+  saveState();
+  updateStats();
+  renderAll();
+}
+
+let ctxKey = null, ctxS = null;
+function openCtx(e, key, s) {
+  e.preventDefault();
+  ctxKey = key; ctxS = s;
+  const menu = document.getElementById('ctxMenu');
+  menu.classList.remove('hidden');
+  menu.style.left = Math.min(e.clientX, window.innerWidth - 180) + 'px';
+  menu.style.top = Math.min(e.clientY, window.innerHeight - 130) + 'px';
+}
+function ctxSet(val) {
+  if (!state[ctxKey]) state[ctxKey] = {};
+  state[ctxKey][ctxS] = val;
+  saveState(); updateStats(); renderAll();
+  document.getElementById('ctxMenu').classList.add('hidden');
+}
+document.addEventListener('click', () => document.getElementById('ctxMenu').classList.add('hidden'));
+
+// ==================== STATS ====================
+function updateStats() {
+  let total = 0, have = 0, missing = 0, repeat = 0;
+  RAW_DATA.forEach(t => {
+    t.stickers.forEach(s => {
+      total++;
+      const st = getStickerState(t, s);
+      if (st === 'have') have++;
+      else if (st === 'repeat') repeat++;
+      else missing++;
+    });
+  });
+  const collected = have + repeat; // repeat = tenho + repetida
+  const pct = total ? Math.round(collected / total * 100) : 0;
+  document.getElementById('mainBar').style.width = pct + '%';
+  document.getElementById('mainPct').textContent = pct + '%';
+  document.getElementById('statsGrid').innerHTML = `
+    <div class="stat-box"><div class="num">${total}</div><div class="lbl">Total de Figurinhas</div></div>
+    <div class="stat-box"><div class="num" style="color:var(--have)">${collected}</div><div class="lbl">Tenho</div></div>
+    <div class="stat-box"><div class="num" style="color:#6B7280">${missing}</div><div class="lbl">Faltam</div></div>
+    <div class="stat-box"><div class="num" style="color:var(--repeat)">${repeat}</div><div class="lbl">Repetidas</div></div>
+    <div class="stat-box"><div class="num">${pct}%</div><div class="lbl">Completo</div></div>
+  `;
+}
+
+// ==================== IMPORT / EXPORT ====================
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 3000);
+}
+
+function exportXLSX() {
+  const wb = XLSX.utils.book_new();
+
+  // Summary sheet
+  const summaryData = [['País', 'Código', 'Grupo', 'Total', 'Tenho', 'Faltam', 'Repetidas', '% Completo']];
+  RAW_DATA.forEach(t => {
+    const key = teamKey(t);
+    const stks = t.stickers;
+    const h = stks.filter(s => getStickerState(t, s) === 'have').length;
+    const r = stks.filter(s => getStickerState(t, s) === 'repeat').length;
+    const m = stks.filter(s => getStickerState(t, s) === 'missing').length;
+    summaryData.push([t.country, t.code, t.group, stks.length, h, m, r, Math.round((h+r)/stks.length*100)+'%']);
+  });
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(summaryData), 'Resumo');
+
+  // Detail sheet
+  const detailData = [['País', 'Código', 'Grupo', 'Figurinha', 'Status']];
+  RAW_DATA.forEach(t => {
+    t.stickers.forEach(s => {
+      const label = typeof s === 'string' ? s : (t.code !== 'FWC' ? t.code + s : 'FWC' + s);
+      detailData.push([t.country, t.code, t.group, label, getStickerState(t, s)]);
+    });
+  });
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(detailData), 'Detalhes');
+
+  XLSX.writeFile(wb, 'Figurinhas_Copa_2026_' + new Date().toISOString().slice(0,10) + '.xlsx');
+  showToast('✅ Exportado com sucesso!');
+}
+
+function importXLSX(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    try {
+      const wb = XLSX.read(e.target.result, { type: 'binary' });
+      const ws = wb.Sheets['Detalhes'] || wb.Sheets[wb.SheetNames[0]];
+      const rows = XLSX.utils.sheet_to_json(ws, { header: 1 });
+
+      let count = 0;
+      rows.slice(1).forEach(row => {
+        if (!row[0] || !row[1] || !row[3] || !row[4]) return;
+        const country = row[0]; const code = row[1];
+        const label = String(row[3]); const status = row[4];
+        const team = RAW_DATA.find(t => t.code === code && t.country === country);
+        if (!team) return;
+        const key = teamKey(team);
+        if (!state[key]) state[key] = {};
+
+        // Try to find sticker by label
+        const numMatch = label.replace(/^[A-Z]+/, '');
+        const stickerNum = isNaN(numMatch) ? label : (label.startsWith('CC') ? label : parseInt(numMatch));
+        if (team.stickers.includes(stickerNum)) {
+          state[key][stickerNum] = ['have','missing','repeat'].includes(status) ? status : 'missing';
+          count++;
+        }
+      });
+
+      saveState(); updateStats(); renderAll();
+      showToast(`✅ ${count} figurinhas importadas!`);
+    } catch(err) {
+      showToast('❌ Erro ao importar arquivo.');
+    }
+    event.target.value = '';
+  };
+  reader.readAsBinaryString(file);
+}
+
+// ==================== INIT ====================
+initState();
+updateStats();
+renderAll();
+</script>
+</body>
+</html>
